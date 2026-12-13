@@ -1,0 +1,24 @@
+<%- include('partials/header') %>
+<div class="welcome">
+  <section class="collage">
+    <div class="camera-roll" aria-hidden="true">
+      <figure><img src="/images/portrait.jpg" alt=""></figure>
+      <figure><img src="/images/studio.jpg" alt=""></figure>
+    </div>
+    <h1>Life in <em>frames.</em></h1>
+    <p>Share a photograph. Tell its story.</p>
+  </section>
+  <form class="stack" action="<%= signup ? '/register' : '/login' %>" method="post">
+    <h1><%= signup ? 'Create an account' : 'Welcome back' %></h1>
+    <% if(error){ %><p role="alert"><%= error %></p><% } %>
+    <% if(signup){ %>
+      <label>Full name<input name="name" autocomplete="name" placeholder="Your name" maxlength="60" required></label>
+      <label>Email<input type="email" name="email" autocomplete="email" placeholder="you@example.com" required></label>
+    <% } %>
+    <label>Username<input name="username" autocomplete="username" placeholder="Your handle" <% if(signup){ %>pattern="[A-Za-z0-9_.]{3,30}"<% } %> title="3–30 letters, numbers, dots or underscores" required></label>
+    <label>Password<input type="password" name="password" autocomplete="<%= signup ? 'new-password' : 'current-password' %>" placeholder="<%= signup?'At least 8 characters':'Your password' %>" minlength="<%= signup?8:1 %>" maxlength="128" required></label>
+    <button class="action"><%= signup?'Create account':'Sign in' %></button>
+    <p><%= signup?'Already have an account?':'New here?' %> <a href="<%= signup?'/login':'/' %>"><%= signup?'Sign in':'Create an account' %></a></p>
+  </form>
+</div>
+<%- include('partials/footer') %>

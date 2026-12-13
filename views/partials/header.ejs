@@ -1,11 +1,22 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link rel="stylesheet" href="/stylesheets/style.css">
-    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.6.0/fonts/remixicon.css" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Frame · Photo journal</title>
+  <link rel="stylesheet" href="/stylesheets/style.css">
+  <script src="/scripts/preview.js" defer></script>
 </head>
 <body>
+<header><nav>
+  <a class="logo" href="<%= viewer ? '/feed' : '/' %>"><i></i>Frame</a>
+  <% if(viewer){ %>
+    <a href="/feed" class="<%= current==='/feed'?'on':'' %>">Feed</a>
+    <a href="/search" class="<%= current==='/search'?'on':'' %>">Search</a>
+    <a href="/profile" class="<%= current==='/profile'?'on':'' %>">Profile</a>
+    <a class="action" href="/upload">+ Post</a>
+  <% } else { %>
+    <a href="<%= current === '/' || current === '/register' ? '/login' : '/' %>"><%= current === '/' || current === '/register' ? 'Sign in' : 'Join Frame' %></a>
+  <% } %>
+</nav></header>
+<main>

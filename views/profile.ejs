@@ -1,46 +1,28 @@
-<% include ./partials/header.ejs %>
-  <div class="w-full min-h-screen bg-zinc-900 text-white py-5">
-    <div class="nav flex justify-between items-center px-4">
-      <h3 class="text-lg">iamharshvandanasharma</h3>
-      <div class="icons flex gap-5">
-        <a href="/upload"><i class="text-[1.4rem] ri-add-box-line"></i></a>
-        <i class="text-[1.4rem] ri-menu-line"></i>
-      </div>
-    </div>
-    <div class="flex justify-between items-center pl-6 pr-[12vw] mt-8">
-      <div class="w-[19vw] h-[19vw] bg-sky-100 rounded-full overflow-hidden">
-        <img class="w-full h-full object-cover " src="/images/uploads/<%= user.profileImage%>" alt="">
-      </div>
-      <div class="stats flex gap-5 items-center justify-between">
-        <div class="flex flex-col items-center justify-center">
-          <h3>322</h3>
-          <h4>followers</h4>
+<%- include('partials/header') %>
+<section class="profile">
+  <div class="summary">
+    <%- include('partials/avatar',{person:profile}) %>
+    <div>
+      <h1><%= profile.name %></h1>
+      <p>@<%= profile.username %> · <%= posts.length %> <%= posts.length===1?'post':'posts' %></p>
+      <% if(profile.bio){ %><p><%= profile.bio %></p><% } %>
+      <% if(viewer.id===profile.id){ %>
+        <div class="options">
+          <a href="/edit">Edit profile</a>
+          <form method="post" action="/logout"><button>Sign out</button></form>
         </div>
-        <div class="flex flex-col items-center justify-center">
-          <h3>322</h3>
-          <h4>following</h4>
-        </div>
-        <div class="flex flex-col items-center justify-center">
-          <h3>322</h3>
-          <h4>Posts</h4>
-        </div>
-      </div>
-    </div>
-    <div class="dets px-6 mt-5">
-      <h3 class="text-lg mb-1">
-        <%=user.name%>
-      </h3>
-      <p class="text-xs tracking-tight opacity-50"><%=user.bio%></p>
-    </div>
-    <div class="px-6 mt-5">
-      <a class="px-3 py-2 bg-zinc-800 text-xs rounded-md" href="/edit">Edit Profile</a>
-    </div>
-    <div class="posts w-full flex justify-between gap-1 py-2 mt-5 flex-wrap">
-      <% user.posts.forEach(function(post){%>
-        <div class="post w-[32.5%] h-32 bg-sky-100">
-          <img class="w-full h-full object-cover" src="/images/uploads/<%= post.picture %>" alt="">
-        </div>
-     <% })%>
+      <% } %>
     </div>
   </div>
-  <% include ./partials/footer.ejs %>
+  <% if(!posts.length){ %>
+    <div class="blank"><h2>No posts yet</h2>
+      <% if(viewer.id===profile.id){ %><a href="/upload">Share your first photo</a><% } %>
+    </div>
+  <% } %>
+  <div class="grid">
+    <% posts.forEach(post=>{ %>
+      <a href="/feed#post-<%= post.id %>"><img src="/images/uploads/<%= post.picture %>" alt="<%= post.caption || 'Open post' %>"></a>
+    <% }) %>
+  </div>
+</section>
+<%- include('partials/footer') %>
