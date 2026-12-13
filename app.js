@@ -1,55 +1,72 @@
-var createError = require('http-errors');
-var express = require('express');
-var path = require('path');
-var cookieParser = require('cookie-parser');
-var logger = require('morgan');
-const expresSession = require('express-session');
-const passport = require('passport')
-var indexRouter = require('./routes/index');
-var usersRouter = require('./routes/users');
+const express = require("express");
+const path = require("node:path");
+const passport = require("passport");
+const session = require("express-session");
+const { Strategy } = require("passport-local");
+const router = require("./routes/index");
+const User = require("./routes/users");
 
-var app = express();
+passport.use(new Strategy(User.authenticate()));
+// A handle can change. A session must still refer to the same account.
+passport.serializeUser((user, done) => done(null, user.id));
+passport.deserializeUser((id, done) =>
+  User.findById(id).then((user) => done(null, user || false), done),
+);
 
-// view engine setup
-app.set('views', path.join(__dirname, 'views'));
-app.set('view engine', 'ejs');
-
-
-app.use(expresSession({
-  resave: false,
-  saveUninitialized: false,
-  secret: 'secret'
-}))
-
-app.use(passport.initialize());
-app.use(passport.session());
-passport.serializeUser(usersRouter.serializeUser());
-passport.deserializeUser(usersRouter.deserializeUser());
-
-
-app.use(logger('dev'));
-app.use(express.json());
-app.use(express.urlencoded({ extended: false }));
-app.use(cookieParser());
-app.use(express.static(path.join(__dirname, 'public')));
-
-app.use('/', indexRouter);
-app.use('/users', usersRouter);
-
-// catch 404 and forward to error handler
-app.use(function(req, res, next) {
-  next(createError(404));
-});
-
-// error handler
-app.use(function(err, req, res, next) {
-  // set locals, only providing error in development
-  res.locals.message = err.message;
-  res.locals.error = req.app.get('env') === 'development' ? err : {};
-
-  // render the error page
-  res.status(err.status || 500);
-  res.render('error');
-});
-
-module.exports = app;
+module.exports = function createApp({ store, secret }) {
+  const app = express();
+  app.disable("x-powered-by");
+  app.set("views", path.join(__dirname, "views"));
+  app.set("view engine", "ejs");
+  app.use((req, res, next) => {
+    res.set("X-Content-Type-Options", "nosniff");
+    res.set(
+      "Content-Security-Policy",
+      "default-src 'self'; img-src 'self' blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+    );
+    if (req.method === "POST" && req.get("Sec-Fetch-Site") === "cross-site")
+      return res.sendStatus(403);
+    next();
+  });
+  app.use(express.static(path.join(__dirname, "public")));
+  app.use(express.urlencoded({ extended: false, limit: "16kb" }));
+  app.use(
+    session({
+      name: "frame.sid",
+      store,
+      secret,
+      resave: false,
+      saveUninitialized: false,
+      cookie: {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+        maxAge: 86400000,
+      },
+    }),
+  );
+  app.use(passport.initialize(), passport.session());
+  app.use((req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    res.locals.viewer = req.user;
+    res.locals.current = req.path;
+    next();
+  });
+  app.use(router);
+  app.use((req, res) =>
+    res.status(404).render("error", { message: "Page not found." }),
+  );
+  app.use((error, req, res, next) => {
+    if (res.headersSent) return next(error);
+    const message =
+      error.name === "MulterError"
+        ? "Choose one image under 5 MB."
+        : error.publicMessage;
+    res
+      .status(message ? 400 : 500)
+      .render("error", {
+        message: message || "Something went wrong. Please try again.",
+      });
+  });
+  return app;
+};
